@@ -67,6 +67,9 @@ or at the training set.
 
 from __future__ import annotations
 
+import os
+from canfar_tokens import rubin_token
+
 import json
 import logging
 import time
@@ -358,8 +361,12 @@ RSP_DISCOVERY_URL = "https://data.lsst.cloud/repertoire/discovery"
 #: ``lsst.rsp`` uses, so a notebook and a login node behave the same.  Never a
 #: command-line argument: that would put the token in shell history and in every
 #: process listing on a shared machine.
+access_token = rubin_token()
+os.environ["ACCESS_TOKEN"] = access_token
+
 TOKEN_ENV_VARS = ("ACCESS_TOKEN", "NUBLADO_TOKEN", "RSP_TOKEN")
-TOKEN_PATHS = ("/etc/nublado/secrets/token", "~/.rsp-token", "~/.rsp_token")
+# (replaced)TOKEN_PATHS = ("/etc/nublado/secrets/token", "~/.rsp-token", "~/.rsp_token")
+TOKEN_PATHS = ("/arc/home/yqin323/.config/canfar/rubin_token")
 
 #: The scope a Gafaelfawr token needs to use TAP.
 TAP_SCOPE = "read:tap"
