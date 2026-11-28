@@ -113,7 +113,7 @@ def plot_samples(samples, step: int | None = None, out: Path | None = None,
 
     fig, axes = plt.subplots(rows, cols, figsize=(1.35 * cols, 1.35 * rows))
     for ax, img in zip(np.ravel(np.atleast_1d(axes)), x):
-        _show(ax, img, lo, hi, cmap="viridis")
+        _show(ax, img, lo, hi, cmap="inferno")
     for ax in np.ravel(np.atleast_1d(axes))[len(x):]:
         ax.set_axis_off()
     title = f"{len(x)} samples, log space"
@@ -400,7 +400,7 @@ def schedule_headroom(clean: np.ndarray, sigma_max: float,
 def _sigma_panel(ax, vis, sde, title):
     """SNR against sigma, one line per spatial scale, with the schedule marked."""
     sigmas = np.geomspace(sde.sigma_min * 0.5, sde.sigma_max * 2.0, 200)
-    cmap = _plt().get_cmap("viridis")
+    cmap = _plt().get_cmap("inferno")
     for i, scale in enumerate(vis["scales"]):
         snr = vis["signal"][i] / (sigmas * vis["noise"][i])
         ax.loglog(sigmas, snr, color=cmap(i / max(len(vis["scales"]) - 1, 1)),
@@ -481,7 +481,7 @@ def plot_forward_diffusion(
         lo, hi = np.percentile(panel, (0.5, 99.5))
         for i in range(n):
             ax = fig.add_subplot(grid[i, j])
-            _show(ax, panel[i], lo, hi, cmap="viridis")
+            _show(ax, panel[i], lo, hi, cmap="inferno")
             if i == 0:
                 ax.set_title("clean" if j == 0 else f"{ladder[j - 1]:.3g}",
                              fontsize=7)
@@ -554,7 +554,7 @@ def plot_reverse_trajectory(
         lo, hi = (np.percentile(finite, (0.5, 99.5)) if finite.size else (0, 1))
         for i in range(n):
             ax = fig.add_subplot(grid[i, j])
-            _show(ax, panel[i], lo, hi, cmap="viridis")
+            _show(ax, panel[i], lo, hi, cmap="inferno")
             if i == 0:
                 ax.set_title(f"{step_sigmas[k]:.3g}", fontsize=7)
 
@@ -632,7 +632,7 @@ def plot_training_batch(dataset, n: int = 25, seed: int = 0, out: Path | None = 
     for k, ax in enumerate(np.atleast_1d(axes).ravel()):
         ax.set_axis_off()
         if k < n:
-            im = _show(ax, x[k], lo, hi, cmap="viridis")
+            im = _show(ax, x[k], lo, hi, cmap="inferno")
             if margin > 0:
                 # Inside the line is what the loss is computed on; outside it
                 # is border the margin discards.  imshow puts pixel centres on
@@ -715,7 +715,7 @@ def plot_transform(dataset, n: int = 4, seed: int = 0, out: Path | None = None):
                     True,
                 ),
                 (np.arcsinh(pooled[k] / sigma), "pooled flux (asinh)", "magma", True),
-                (logged[k], "x = log(c + s\u00b7softplus((f\u2032\u2212c)/s))", "viridis", False),
+                (logged[k], "x = log(c + s\u00b7softplus((f\u2032\u2212c)/s))", "inferno", False),
             )
         ):
             ax = fig.add_subplot(gs[k, col])

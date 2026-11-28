@@ -127,6 +127,47 @@ than `stamps_rejected`. `seconds` says where the wall time went, and
 `visits_per_cell` how deep the field was. The same thing is printed in prose at
 the end of a run.
 
+### 1b. Or extract from Euclid DR1 (anywhere with a network)
+
+```bash
+python scripts/extract_euclid_patches.py --config euclid_extraction.yaml
+```
+
+A second source of the same shards, alongside the DP2 one and independent of
+it: VIS (I_E) stamps at 0.1" pixels, cut from the MER mosaics of Euclid DR1.
+It needs `astropy`, `requests`, `scipy`, `pandas` and `pyarrow` — no LSST stack
+and no token. The host list comes from ESA's public TAP service and the pixels
+over plain HTTPS from IRSA's public bucket.
+
+The walk is **tile-major**, because the tile is the unit of cost. For each
+tile, one ADQL query returns its hosts first (a tile with none is never
+downloaded); then the image, RMS and flag planes are fetched to
+`tiles.cache_dir` (default `$PSCRATCH/euclid_tiles`), memory-mapped, sliced, and
+deleted unless `tiles.keep` is set. A wide tile is three 1.47 GB files and
+holds about 300 hosts at I_E < 20, r_eff > 1"; a deep tile is three 0.42 GB
+files. `survey: wide` or `survey: deep` chooses between them.
+
+What differs from the DP2 set, and is recorded in every shard:
+
+| | DP2 `deep_coadd` | Euclid VIS mosaic |
+|---|---|---|
+| pixel | 0.2" | 0.1" |
+| units on disk | nJy | ADU/s; converted with each file's `MAGZERO` |
+| no-data | no sentinel, so gated on a fraction | exact (RMS 1e16, image 0); small holes filled, the rest gated |
+| masks | named planes, one per defect | VIS flags OR-ed over exposures, so only `SAT`, `OVRCOL`, `GHOST` mark a defect of the stack |
+| `sky_noise` | sqrt of the median variance | median of the RMS map, about 1.45x the pixel scatter |
+
+*Both sets store flux in nJy and are background-subtracted as delivered.
+`sky_noise` is per native pixel. The 1.45 is measured on tile 102024491 and
+comes from bilinear resampling; the loader's measured `pooled_noise_ratio`
+absorbs it.*
+
+The loader reads the result unchanged with `patch.pool_factor: 1`. The band is
+`vis`, the last entry of `BANDS`. `euclid/quality.py` has the flag dictionary
+and what each plane looks like on a mosaic; `summary.json` reports percentiles
+of every diagnostic over every attempt, which is what to choose the gate's
+tolerances from.
+
 ### 2. Look at the diagnostic figures
 
 Extraction writes them automatically to `<out>/diagnostics` (`--no-plots` to

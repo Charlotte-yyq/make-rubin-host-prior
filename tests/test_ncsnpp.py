@@ -828,7 +828,14 @@ def test_both_energy_forms_descend_and_sum_descends_faster(energy_config):
         c.ncsnpp = dataclasses.replace(energy_config.ncsnpp, energy_form=form)
         model = c.build_model(jax.random.key(0))
         sde = VESDE.from_config(c.sde)
-        x = jnp.asarray(np.random.default_rng(0).standard_normal(
+        # Placed relative to the sky level the model subtracts, so what the
+        # network sees does not move when a transform default does.  2.3 above
+        # it is where these scenes sat when the curves in ``NCSNppEnergy``
+        # were measured (the sky level was then log(0.1 nJy) and the scenes
+        # were centred on zero).  The distance matters to a random init:
+        # centred *on* the sky level the first ``"dae"`` loss is 1.17 rather
+        # than 1.01, which is how this test came to fail on a config change.
+        x = jnp.asarray(c.input_offset + 2.3 + np.random.default_rng(0).standard_normal(
             (8, 1, SIZE, SIZE)) * 0.7, jnp.float32)
         opt = optax.adam(3e-3)
         state = opt.init(eqx.filter(model, eqx.is_inexact_array))

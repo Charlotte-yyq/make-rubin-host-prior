@@ -1,0 +1,93 @@
+# How a Euclid extraction run is configured.  All of it.
+#
+#   python scripts/extract_euclid_patches.py --config euclid_extraction.yaml
+#
+# The script has no defaults of its own, and a key this file does not recognise
+# is an error.  Needs astropy and requests; no LSST stack and no token.
+
+out: data/euclid_hosts
+
+# wide: the Wide Survey, about 1,900 deg^2 at single-pass depth, in 32' tiles
+#       of 19200 px (three 1.47 GB files each).
+# deep: the deep fields, about 77 deg^2 with more visits and so less noise, in
+#       17' tiles of 10200 px (three 0.42 GB files each).
+# To compare the two, run once with each and a different `out`.
+survey: wide
+
+# Which mosaics to draw from.  indices: null walks every tile of the survey --
+# inside the cone, if one is given -- in an order shuffled by run.seed, and
+# stops when run.n_stamps is reached.  A tile with no hosts is not downloaded.
+#
+# 102024491 is a fully covered wide tile at (60.29, -45.0) with about 295 hosts
+# under the cuts below, and it is the tile the flag and noise numbers in
+# euclid/quality.py were measured on.
+tiles:
+  indices: [102024491]
+  ra: null
+  dec: null
+  radius_deg: null
+  cache_dir: null        # null is $PSCRATCH/euclid_tiles
+  keep: false            # delete each tile's files once it has been cut
+
+# 512 px is 51.2 arcsec.  Stamps are centred on the host; the loader does the
+# decentring, within native_size minus its crop.
+stamps:
+  native_size: 512
+  patches_per_shard: 1024
+
+run:
+  n_stamps: 100
+  seed: 0
+  prefix: patches
+
+# Which catalogue rows may become hosts.  Magnitude is I_E from the VIS Sersic
+# fit and size is that fit's half-light radius.  The first six are compiled
+# into the ADQL; the last two run locally (a missing point_like_prob must
+# pass, and the quality flag is a bit test).
+#
+# reject_quality names bits of det_quality_flag: bad_pixels, blended,
+# saturated, border, vis_star_mask, nir_star_mask, within_extended,
+# deblend_skipped.
+hosts:
+  max_mag: 20.0
+  min_mag: 10.0
+  min_reff_arcsec: 1.0
+  max_reff_arcsec: 50.0
+  max_sersic_index: 5.5
+  max_spurious_prob: 0.7
+  max_point_like_prob: 0.5
+  reject_quality: [saturated, border, vis_star_mask, within_extended]
+  dedupe_radius_arcsec: 0.5
+
+# Which stamps survive, given the pixels.  Plane names are ESA's VIS flag
+# names; euclid/quality.py has the list and what each looks like on a mosaic.
+#
+# SAT and OVRCOL are the saturated-star cut.  On a 384 px block a 12 mag star
+# sets SAT on 2.1%, a 14 mag star on 0.35%, and a 17.5 mag star -- which looks
+# like a star and nothing worse -- on none.  0.0005 of a 512 px stamp is 131
+# pixels.
+#
+# Do not put COSMIC here: the mosaic's flags are the OR over its exposures, so
+# it is set on 14-30% of every stamp and marks nothing wrong with the stack.
+# STARSIGNAL (the halo and spikes of every Gaia star) can go here to cut on
+# how much of a stamp a star owns; it is recorded either way.
+#
+# Small no-data holes -- lone pixels that took a cosmic ray in every exposure,
+# about two per stamp -- are filled from their neighbours.  What is left is the
+# core of a saturated star, so max_no_data: 0 means "no saturated core".
+patches:
+  max_plane_fraction:
+    SAT: 0.0005
+    OVRCOL: 0.0005
+    GHOST: 0.01
+  max_inner_plane_fraction:
+    SAT: 0.0
+    OVRCOL: 0.0
+    GHOST: 0.0
+  inner_fraction: 0.34
+  fill_holes_up_to: 4
+  max_no_data: 0.0
+  max_inner_no_data: 0.0
+  max_variance_step: null
+  min_centre_sigma: 2.0
+  max_peaks: null        # the peak counter does not transfer to 0.1" pixels

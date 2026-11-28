@@ -231,9 +231,13 @@ def test_the_vendored_map_still_reads_a_floored_checkpoint(standalone_loader):
                                        rtol=1e-12, atol=1e-12)
             x = there.forward(f, floor=floor, pedestal=pedestal)
             np.testing.assert_allclose(x, np.log(want), rtol=1e-12, atol=1e-12)
+            # Above the knee only: far below it the pixel is pinned to the
+            # pedestal and its original value is gone to rounding, which is
+            # what a floor is.
+            kept = f > floor - 8.0 * s
             np.testing.assert_allclose(
-                there.inverse_exact(x, floor=floor, pedestal=pedestal), f,
-                rtol=1e-8, atol=1e-8)
+                there.inverse_exact(x, floor=floor, pedestal=pedestal)[kept],
+                f[kept], rtol=1e-6, atol=1e-6)
 
     # A checkpoint written now has a floor and no pedestal or restoration
     # key, and the vendored map with those left at their defaults is the

@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..config import BANDS
+from ..config import RUBIN_BANDS
 from .shards import ShardWriter
 
 #: DP2 plane names, with the locally assigned bits that extraction would record.
@@ -187,8 +187,10 @@ def write_synthetic_shards(
                "background_restored": 0},
     ) as w:
         for i in range(n_patches):
-            band_idx = int(rng.integers(len(BANDS)))
-            band = BANDS[band_idx]
+            # The Rubin six, which lead ``BANDS``, so this is also the
+            # global index.
+            band_idx = int(rng.integers(len(RUBIN_BANDS)))
+            band = RUBIN_BANDS[band_idx]
             # Per stamp, so a set has a realistic *mix* of clean and flagged
             # rather than being uniformly one or the other.
             bad = no_data_rate > 0 and rng.random() < no_data_rate

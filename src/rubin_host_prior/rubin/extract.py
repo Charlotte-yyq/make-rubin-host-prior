@@ -282,7 +282,7 @@ def pack_mask(mask, max_planes: int = 32) -> tuple[np.ndarray, dict[str, int]]:
 TAP_TABLE = "dp2.Object"
 
 
-def host_columns(bands: Sequence[str] = BANDS) -> list[str]:
+def host_columns(bands: Sequence[str] = PHOTOMETRY_BANDS) -> list[str]:
     """The column subset to read.  Asking for one that does not exist fails the
     whole query, so this is the list and there is no ``extra``."""
     unknown = [b for b in bands if b not in PHOTOMETRY_BANDS]
@@ -295,7 +295,7 @@ def host_columns(bands: Sequence[str] = BANDS) -> list[str]:
 
 
 def host_adql(
-    bands=BANDS,
+    bands=PHOTOMETRY_BANDS,
     cuts: HostCuts | None = None,
     ra: float | None = None,
     dec: float | None = None,
@@ -542,7 +542,7 @@ def unmask(table):
 
 
 def build_host_catalogue(
-    bands: Sequence[str] = BANDS,
+    bands: Sequence[str] = PHOTOMETRY_BANDS,
     cuts: HostCuts | None = None,
     ra: float | None = None,
     dec: float | None = None,
@@ -881,7 +881,7 @@ def extract_patches(
     ra: float = ECDFS[0],
     dec: float = ECDFS[1],
     radius_deg: float | None = None,
-    bands: Sequence[str] = BANDS,
+    bands: Sequence[str] = PHOTOMETRY_BANDS,
     native_size: int = 512,
     patches_per_shard: int = 1024,
     host_cache: str | Path | None = None,

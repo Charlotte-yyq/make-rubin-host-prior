@@ -15,7 +15,14 @@ from typing import Any
 
 from . import geometry
 
-BANDS = ("u", "g", "r", "i", "z", "y")
+#: The six Rubin filters, which is what DP2 extraction and the synthetic
+#: shards draw from.
+RUBIN_BANDS = ("u", "g", "r", "i", "z", "y")
+
+#: Every band a shard's ``band_idx`` may point at.  **Append only**: the index
+#: is stored in every shard, so reordering this relabels data already on disk.
+#: ``vis`` is Euclid's I_E, written by ``euclid.extract``.
+BANDS = RUBIN_BANDS + ("vis",)
 
 
 #: Ten layers at 32 channels, dilations up a doubling series to 32 and back
