@@ -1,0 +1,54 @@
+out: data/hosts_Nov28
+
+sky:
+  ra: 330.695375
+  dec: -4.413139
+  radius_deg: 0.1
+
+catalogue:
+  cache: data/host_catalogue_Nov28.parquet
+  limit_hosts: null
+  tap_url: null
+
+stamps:
+  bands: [g, r, i, z]
+  native_size: 512
+  patches_per_shard: 1024
+
+run:
+  n_stamps: 8
+  seed: 0
+  prefix: patches
+
+hosts:
+  band: r
+  max_mag: 18.0 
+  min_mag: 10.0
+  min_reff_arcsec: 2.0
+  max_reff_arcsec: 50.0
+  max_mu_e: 22.0
+  max_sersic_index: 5.5
+  max_blendedness: null
+  reject_saturated_centre: true
+  reject_interpolated_centre: false
+  dedupe_radius_arcsec: 0.5
+
+patches:
+  zero_tolerance_planes: [DETECTION_EDGE]
+  max_plane_fraction:
+    SATURATED: 0.01
+    COSMIC_RAY: 0.01
+    INTERPOLATED: 0.01
+  max_inner_plane_fraction:
+    SATURATED: 0.001
+    COSMIC_RAY: 0.01
+    INTERPOLATED: 0.001
+  inner_fraction: 0.34
+  max_no_data: 0.0
+  max_inner_no_data: 0.0
+  max_cell_depth_ratio: 3.5
+  max_variance_step: null
+  min_visits: null
+  
+  min_centre_sigma: 2.0
+  max_peaks: 1000
